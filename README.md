@@ -332,3 +332,10 @@ entities after one accepted value-only update), then open
 `renderer/index.html` via a local HTTP server (not `file://`, since it
 `fetch()`es the descriptor) and use the two buttons to switch between
 them.
+
+## License scope
+
+This repository contains separately governed Apache-2.0 releases, an MIT
+Rust workspace and third-party components. See
+[LICENSE-POLICY.md](LICENSE-POLICY.md) and each component's existing notices.
+No single first-party license is asserted over all material here.
