@@ -1,0 +1,54 @@
+name: Private Notations pinned heat qualification
+on:
+  push:
+    branches: ['proof/private-heat-qualification']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CARGO_BUILD_JOBS: '2'
+      CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+      CARGO_INCREMENTAL: '0'
+      SP1_CIRCUIT_MODE: release
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Checkout reviewed qualification driver
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: driver
+          persist-credentials: false
+      - name: Checkout this private repository at the existing proof pin
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a59aba283b0304faeeb3e5d305087e7709e171ca
+          path: stack/scr
+          persist-credentials: false
+      - name: Checkout exact public terminal proof-hardening candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: giasonpooni/Notations-Design-Terminal
+          ref: 4a64549c64fb734135c8fc6c464f907e83d3da87
+          path: terminal
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install native toolchain dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang libclang-dev libssl-dev pkg-config protobuf-compiler
+          python -m pip install 'setuptools>=77' wheel
+          rustup toolchain install 1.94.0 --profile minimal
+      - name: Run unchanged five-obligation proof gate
+        run: python -B driver/scripts/qualify_notations_heat.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: private-heat-qualification
+          path: driver/results/private-heat
+          if-no-files-found: error
+          retention-days: 14
