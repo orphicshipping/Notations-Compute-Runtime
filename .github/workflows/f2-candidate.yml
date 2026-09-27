@@ -52,7 +52,7 @@ jobs:
           output="$GITHUB_WORKSPACE/results/f2-core"
           work="$RUNNER_TEMP/f2-reference-check"
           python -m pip install 'setuptools>=77' wheel
-          python -m pip wheel --no-deps --no-build-isolation reference-terminal -w "$RUNNER_TEMP/f2-wheel"
+          python -m pip wheel --no-deps --no-build-isolation "$GITHUB_WORKSPACE/reference-terminal" -w "$RUNNER_TEMP/f2-wheel"
           python -m venv "$RUNNER_TEMP/f2-env"
           py="$RUNNER_TEMP/f2-env/bin/python"
           "$py" -m pip install "$RUNNER_TEMP"/f2-wheel/*.whl pytest==9.0.2
