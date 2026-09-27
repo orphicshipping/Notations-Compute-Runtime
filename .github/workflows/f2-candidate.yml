@@ -31,8 +31,51 @@ jobs:
           cargo +1.94.0 test --offline --manifest-path zk/f2-checker-core/Cargo.toml 2>&1 | tee results/f2-core/tests.txt
           cargo +1.94.0 build --offline --release --target x86_64-unknown-linux-musl --manifest-path zk/f2-checker-core/Cargo.toml
           cp "$CARGO_TARGET_DIR/x86_64-unknown-linux-musl/release/f2-check" results/f2-core/f2-check
+          cp zk/f2-checker-core/Cargo.lock results/f2-core/native-Cargo.lock
           sha256sum zk/f2-checker-core/src/*.rs zk/f2-checker-core/Cargo.toml results/f2-core/f2-check > results/f2-core/SHA256SUMS
           printf '%s\n' '{"scope":"native_checker_only","cryptographic_verification":"not_performed","guest_registration":"pending"}' > results/f2-core/scope.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: giasonpooni/Notations-Design-Terminal
+          ref: 066ea5b823446fc45efea05d90b5c5c114e15d27
+          path: reference-terminal
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Compare the compiled checker with an isolated installed reference
+        env:
+          CIW_F2_CHECKER: ${{ github.workspace }}/results/f2-core/f2-check
+        run: |
+          set -euo pipefail
+          unset PYTHONPATH PYTEST_ADDOPTS
+          output="$GITHUB_WORKSPACE/results/f2-core"
+          work="$RUNNER_TEMP/f2-reference-check"
+          python -m pip install 'setuptools>=77' wheel
+          python -m pip wheel --no-deps --no-build-isolation reference-terminal -w "$RUNNER_TEMP/f2-wheel"
+          python -m venv "$RUNNER_TEMP/f2-env"
+          py="$RUNNER_TEMP/f2-env/bin/python"
+          "$py" -m pip install "$RUNNER_TEMP"/f2-wheel/*.whl pytest==9.0.2
+          mkdir -p "$work/tests"
+          cp reference-terminal/tests/test_proof_f2.py reference-terminal/tests/test_proof_obligations.py "$work/tests/"
+          "$py" -I -c 'import ciw,sys; from pathlib import Path; assert Path(ciw.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()); print(ciw.__file__)' > "$output/reference-import.txt"
+          "$py" -m pip freeze > "$output/reference-environment.txt"
+          sha256sum "$RUNNER_TEMP"/f2-wheel/*.whl > "$output/reference-wheel.sha256"
+          cd "$work"
+          "$py" -I -B -m pytest -q -p no:cacheprovider --junitxml "$output/reference-tests.xml" tests/test_proof_f2.py tests/test_proof_obligations.py 2>&1 | tee "$output/reference-tests.txt"
+          "$py" - "$output" <<'PY'
+          import json, pathlib, sys, xml.etree.ElementTree as ET
+          output = pathlib.Path(sys.argv[1])
+          cases = list(ET.parse(output / 'reference-tests.xml').getroot().iter('testcase'))
+          if len(cases) != 70 or any(case.find(tag) is not None for case in cases for tag in ('skipped','failure','error')):
+              raise SystemExit('Require all 70 pinned reference tests with zero skips/failures/errors')
+          if not any(case.get('name') == 'test_native_rust_differential_corpus' for case in cases):
+              raise SystemExit('Independent compiled-checker differential case did not run')
+          report = {'scope':'native_cross_language_reference', 'tests_passed':len(cases),
+                    'terminal_revision':'066ea5b823446fc45efea05d90b5c5c114e15d27',
+                    'cryptographic_verification':'not_performed','guest_registration':'pending'}
+          (output / 'cross-language.json').write_text(json.dumps(report, indent=2)+'\n')
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
