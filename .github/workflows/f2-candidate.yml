@@ -1,0 +1,42 @@
+name: F2 candidate checker (not proof qualification)
+on:
+  push:
+    branches: ['proof/f2-checker-foundation']
+  pull_request:
+    paths: ['zk/f2-checker-core/**', 'zk/guest-f2/**', '.github/workflows/f2-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-checker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install exact Rust and static target
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal
+          rustup target add --toolchain 1.94.0 x86_64-unknown-linux-musl
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+      - name: Test and build the dependency-free checker
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/f2-target
+        run: |
+          set -euo pipefail
+          mkdir -p results/f2-core
+          rustc +1.94.0 -vV | tee results/f2-core/compiler.txt
+          cargo +1.94.0 test --offline --manifest-path zk/f2-checker-core/Cargo.toml 2>&1 | tee results/f2-core/tests.txt
+          cargo +1.94.0 build --offline --release --target x86_64-unknown-linux-musl --manifest-path zk/f2-checker-core/Cargo.toml
+          cp "$CARGO_TARGET_DIR/x86_64-unknown-linux-musl/release/f2-check" results/f2-core/f2-check
+          sha256sum zk/f2-checker-core/src/*.rs zk/f2-checker-core/Cargo.toml results/f2-core/f2-check > results/f2-core/SHA256SUMS
+          printf '%s\n' '{"scope":"native_checker_only","cryptographic_verification":"not_performed","guest_registration":"pending"}' > results/f2-core/scope.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: f2-native-candidate
+          path: results/f2-core
+          if-no-files-found: error
+          retention-days: 14

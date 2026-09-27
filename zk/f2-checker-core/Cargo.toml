@@ -1,0 +1,13 @@
+[package]
+name = "execution-f2-checker"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+
+# Dependency-free, isolated candidate workload; no existing workspace changes.
+[workspace]
+
+[[bin]]
+name = "f2-check"
+path = "src/main.rs"
