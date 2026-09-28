@@ -1,0 +1,105 @@
+name: Integrated NET native qualification
+on:
+  pull_request:
+    paths: ['.github/workflows/net-integrated-workloads.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/../integrated-scr-target
+      JULIA_DEPOT_PATH: ${{ github.workspace }}/../integrated-julia-depot
+      JULIA_NUM_THREADS: '1'
+      JULIA_PKG_PRECOMPILE_AUTO: '0'
+    steps:
+      - name: Read unchanged approved native provider
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fd61efb3e0e5868d0f95ba27706b64a9afca595f
+          path: scr
+          persist-credentials: false
+      - name: Read exact reviewed public NET integration
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: giasonpooni/Notations-Engineering-Terminal
+          ref: f11a5f96685f6965d878641f30066e58774660da
+          path: terminal
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9
+        with:
+          version: '1.10.12'
+          arch: x64
+      - name: Build and test unchanged Rust and C++ host
+        run: |
+          rustup toolchain install 1.96.0 --profile minimal
+          rustup default 1.96.0
+          cargo build --locked --manifest-path scr/crates/execution-provider-host/Cargo.toml
+          cargo test --locked --manifest-path scr/crates/execution-provider-host/Cargo.toml
+      - name: Install actual NET wheel and locked Julia environments
+        run: |
+          python -m pip install ./terminal
+          mkdir -p "$JULIA_DEPOT_PATH"
+          julia --startup-file=no --project=terminal/runtimes/native-interop -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+          julia --startup-file=no --project=terminal/runtimes/julia-oscillator -e 'using Pkg; Pkg.instantiate(); Pkg.precompile(["JSON3", "OrdinaryDiffEqTsit5", "SciMLBase"]); using JSON3, OrdinaryDiffEqTsit5, SciMLBase'
+      - name: Bind exact provider and actual executable
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, shutil, subprocess
+          root=pathlib.Path.cwd(); scr=root/'scr'
+          assert subprocess.check_output(['git','-C',str(scr),'rev-parse','HEAD'],text=True).strip()=='fd61efb3e0e5868d0f95ba27706b64a9afca595f'
+          assert not subprocess.check_output(['git','-C',str(scr),'status','--porcelain','--untracked-files=all'],text=True).strip()
+          host=pathlib.Path(os.environ['CARGO_TARGET_DIR'])/'debug/scr-provider-host'
+          binding=dict(scr=str(scr),host=str(host),host_sha256='sha256:'+hashlib.sha256(host.read_bytes()).hexdigest(),julia=shutil.which('julia'),julia_runtime=str(root/'terminal'),julia_depot=os.environ['JULIA_DEPOT_PATH'])
+          (root/'runtime.json').write_text(json.dumps(binding),encoding='utf-8')
+          PY
+      - name: Provision checksum-checked Godot and Blender
+        run: |
+          mkdir -p "$RUNNER_TEMP/net-tools"
+          cd "$RUNNER_TEMP/net-tools"
+          curl --fail --location --retry 2 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.5.2-stable/Godot_v4.5.2-stable_linux.x86_64.zip
+          echo '87f6e6be292929e363d15ed9052f277b2ba4e95ed994e1e099048097be2dfd03  godot.zip' | sha256sum --check
+          unzip -q godot.zip
+          chmod +x Godot_v4.5.2-stable_linux.x86_64
+          curl --fail --location --retry 2 -O https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz
+          curl --fail --location --retry 2 -O https://download.blender.org/release/Blender4.5/blender-4.5.3.sha256
+          grep ' blender-4.5.3-linux-x64.tar.xz$' blender-4.5.3.sha256 | sha256sum --check
+          tar -xf blender-4.5.3-linux-x64.tar.xz
+      - name: Build Bevy from the previously qualified dependency lock
+        run: |
+          cargo build --release --locked --manifest-path terminal/tools/interactive-simulation/bevy/Cargo.toml --target-dir "$RUNNER_TEMP/net-bevy-target"
+          sha256sum terminal/tools/interactive-simulation/bevy/Cargo.lock
+      - name: Preserve persistent owner, checkpoint, Godot and failure semantics
+        run: python terminal/scripts/check_persistent_simulation.py --binding runtime.json --godot "$RUNNER_TEMP/net-tools/Godot_v4.5.2-stable_linux.x86_64" --output-dir evidence/persistent
+      - name: Preserve original one-shot reproduction
+        run: python terminal/scripts/check_polyglot_native.py --binding runtime.json --output-dir evidence/one-shot
+      - name: Preserve full correlated covariance native qualification
+        run: python terminal/scripts/check_polyglot_uncertainty_native.py --binding runtime.json --output-dir evidence/covariance
+      - name: Require real installed-wheel authoring and engine reproduction
+        run: |
+          python terminal/scripts/check_interactive_simulation.py \
+            --blender "$RUNNER_TEMP/net-tools/blender-4.5.3-linux-x64/blender" \
+            --godot "$RUNNER_TEMP/net-tools/Godot_v4.5.2-stable_linux.x86_64" \
+            --bevy "$RUNNER_TEMP/net-bevy-target/release/ciw-bevy-projectile" \
+            --output-dir evidence/projectile
+      - name: Require actual independent simulation owners within the existing Session
+        run: |
+          python terminal/scripts/check_simulation_coexistence.py --binding runtime.json \
+            --blender "$RUNNER_TEMP/net-tools/blender-4.5.3-linux-x64/blender" \
+            --godot "$RUNNER_TEMP/net-tools/Godot_v4.5.2-stable_linux.x86_64" \
+            --bevy "$RUNNER_TEMP/net-bevy-target/release/ciw-bevy-projectile" \
+            --output-dir evidence/coexistence
+      - name: Retain evidence privately, excluding source checkouts and operator bindings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: net-integrated-native-evidence
+          path: evidence/**
+          if-no-files-found: error
+          retention-days: 14
