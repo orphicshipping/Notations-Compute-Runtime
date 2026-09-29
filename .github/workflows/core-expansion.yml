@@ -1,0 +1,105 @@
+name: SymPy Ceres and PyO3 core expansion
+on:
+  pull_request:
+    paths:
+      - 'instruments/symbolic/**'
+      - 'instruments/optimization/ceres/**'
+      - 'bridges/pyo3-execution/**'
+      - 'docs/CORE_EXPANSION.md'
+      - 'tools/instrument_bindings.py'
+      - '.github/workflows/core-expansion.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ceres-solver/ceres-solver
+          ref: 85331393dc0dff09f6fb9903ab0c4bfa3e134b01
+          path: external/ceres
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Provision pinned symbolic and native build tools
+        run: |
+          python -m pip install pytest==9.0.2 -r instruments/symbolic/requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build libeigen3-dev
+          rustup toolchain install 1.90.0 --profile minimal
+          rustup default 1.90.0
+      - name: SymPy symbolic compiler and Jacobian qualification
+        run: |
+          python instruments/symbolic/sympy_model.py instruments/symbolic/exponential_calibration.json --output-dir build/symbolic
+          python -m pytest -q --confcutdir=instruments/symbolic instruments/symbolic/test_symbolic.py --junitxml=symbolic-tests.xml
+      - name: Build pinned Ceres 2.2.0 without optional SuiteSparse
+        run: |
+          cmake -S external/ceres -B build/ceres -G Ninja             -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/build/ceres-install"             -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF -DMINIGLOG=ON             -DGFLAGS=OFF -DSUITESPARSE=OFF -DCXSPARSE=OFF
+          cmake --build build/ceres --parallel 2
+          cmake --install build/ceres
+      - name: Generate interface, build provider and solve actual calibration
+        run: |
+          python tools/instrument_bindings.py instruments/optimization/ceres/interface.json --output-dir build/ceres-interface
+          cmake -S instruments/optimization/ceres -B build/scr-ceres -G Ninja             -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/build/ceres-install"             -DSCR_INTERFACE_DIR="$PWD/build/ceres-interface" -DSCR_MODEL_DIR="$PWD/build/symbolic"
+          cmake --build build/scr-ceres --parallel 2
+          python instruments/optimization/ceres/qualify.py             --library build/scr-ceres/libscr_ceres.so             --binding build/ceres-interface/scr_ceres.py             --model-report build/symbolic/model-report.json             --output build/ceres-qualification.json
+      - name: Build standalone PyO3 bridge to existing Rust reference workloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd bridges/pyo3-execution
+          cargo generate-lockfile
+          PYO3_BUILD_EXTENSION_MODULE=1 cargo build --release --locked
+          mkdir -p ../../build/pyo3
+          cp target/release/libscr_execution_bridge.so ../../build/pyo3/scr_execution_bridge.so
+          cp Cargo.lock ../../build/pyo3/Cargo.lock
+          cd ../..
+          python bridges/pyo3-execution/test_bridge.py --module build/pyo3/scr_execution_bridge.so
+      - name: Preserve prior native-interface compiler regression suite
+        run: python -m pytest -q --confcutdir=instruments/dsp instruments/dsp/test_dsp.py --junitxml=dsp-regression.xml
+      - name: Require complete scoped qualification
+        run: |
+          python - <<'PY'
+          import json,xml.etree.ElementTree as E
+          for filename,minimum in [('symbolic-tests.xml',11),('dsp-regression.xml',37)]:
+              suites=list(E.parse(filename).getroot().iter('testsuite'))
+              assert sum(int(s.attrib['tests']) for s in suites) >= minimum
+              assert all(int(s.attrib[k]) == 0 for s in suites for k in ('failures','errors','skipped'))
+          report=json.load(open('build/ceres-qualification.json'))
+          assert report['status']=='passed' and report['samples']==48
+          PY
+          git diff --check
+      - name: Retain exact source and generated/compiled evidence
+        if: always()
+        run: |
+          git archive --format=zip --output=core-expansion-source.zip HEAD             instruments/symbolic instruments/optimization/ceres bridges/pyo3-execution             docs/CORE_EXPANSION.md tools/instrument_bindings.py .github/workflows/core-expansion.yml
+          printf '%s\n' 85331393dc0dff09f6fb9903ab0c4bfa3e134b01 > build/ceres-upstream-commit.txt
+          python --version > build/python-version.txt
+          rustc --version > build/rust-version.txt
+          cmake --version > build/cmake-version.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: core-expansion-evidence
+          if-no-files-found: error
+          path: |
+            symbolic-tests.xml
+            dsp-regression.xml
+            core-expansion-source.zip
+            build/symbolic
+            build/ceres-interface
+            build/scr-ceres/libscr_ceres.so
+            build/ceres-qualification.json
+            build/pyo3
+            build/*-version.txt
+            build/ceres-upstream-commit.txt

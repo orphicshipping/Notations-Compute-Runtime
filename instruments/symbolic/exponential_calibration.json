@@ -1,0 +1,17 @@
+{
+  "schema": "scr.symbolic-model.v1",
+  "name": "exponential_calibration",
+  "variables": ["a", "b", "c"],
+  "inputs": ["x", "y"],
+  "expression": {
+    "op": "add",
+    "args": [
+      {"op": "mul", "args": [
+        {"symbol": "a"},
+        {"op": "exp", "arg": {"op": "mul", "args": [{"symbol": "b"}, {"symbol": "x"}]}}
+      ]},
+      {"symbol": "c"},
+      {"op": "mul", "args": [{"number": -1}, {"symbol": "y"}]}
+    ]
+  }
+}
