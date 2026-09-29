@@ -1,0 +1,78 @@
+name: JuliaIntervals validated numerics
+on:
+  pull_request:
+    paths:
+      - 'instruments/validated/**'
+      - 'docs/VALIDATED_NUMERICS.md'
+      - '.github/workflows/validated-numerics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  validated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9
+        with:
+          version: '1.10.12'
+          arch: x64
+      - name: Instantiate exact validated-numerics project
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install pytest==9.0.2
+          julia --startup-file=no --project=instruments/validated -e '
+            using Pkg
+            Pkg.instantiate()
+            Pkg.precompile()
+            using IntervalArithmetic, IntervalRootFinding
+            @assert pkgversion(IntervalArithmetic) == v"1.0.12"
+            @assert pkgversion(IntervalRootFinding) == v"0.7.2"
+          '
+          mkdir -p build
+          cp instruments/validated/Manifest.toml build/validated-Manifest.toml
+          julia --version > build/validated-julia-version.txt
+      - name: Data-contract parser tests
+        run: python -m pytest -q --confcutdir=instruments/validated instruments/validated/test_contract.py --junitxml=validated-contract-tests.xml
+      - name: Actual interval enclosure and all-root qualification
+        run: |
+          python instruments/validated/qualify.py             --julia "$(command -v julia)"             --project instruments/validated             --runner instruments/validated/runner.jl             --output build/validated-qualification.json
+      - name: Require complete qualification
+        run: |
+          python - <<'PY'
+          import json,xml.etree.ElementTree as E
+          suites=list(E.parse('validated-contract-tests.xml').getroot().iter('testsuite'))
+          assert sum(int(s.attrib['tests']) for s in suites) >= 4
+          assert all(int(s.attrib[k]) == 0 for s in suites for k in ('failures','errors','skipped'))
+          report=json.load(open('build/validated-qualification.json'))
+          assert report['status']=='passed'
+          assert len(report['sqrt2_root'])==1
+          assert len(report['two_roots'])==2
+          assert report['root_free_count']==0
+          PY
+          git diff --check
+      - name: Retain exact instrument source and resolved Julia environment
+        if: always()
+        run: |
+          git archive --format=zip --output=validated-source.zip HEAD             instruments/validated docs/VALIDATED_NUMERICS.md .github/workflows/validated-numerics.yml
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: validated-numerics-evidence
+          if-no-files-found: error
+          path: |
+            validated-contract-tests.xml
+            validated-source.zip
+            build/validated-qualification.json
+            build/validated-Manifest.toml
+            build/validated-julia-version.txt

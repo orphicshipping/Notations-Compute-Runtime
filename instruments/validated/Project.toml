@@ -1,0 +1,12 @@
+name = "SCRValidatedNumerics"
+uuid = "d8bdb3f0-5070-4f9a-8876-4fc02f47fdad"
+version = "0.1.0"
+
+[deps]
+IntervalArithmetic = "d1acc4aa-44c8-5952-acd4-ba5d80a2a253"
+IntervalRootFinding = "d2bf35a9-74e0-55ec-b149-d360ff49b807"
+
+[compat]
+IntervalArithmetic = "=1.0.12"
+IntervalRootFinding = "=0.7.2"
+julia = "1.10"
