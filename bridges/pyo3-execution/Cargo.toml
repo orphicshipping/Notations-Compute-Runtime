@@ -1,0 +1,16 @@
+[package]
+name = "scr-execution-pyo3"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "scr_execution_bridge"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = "=0.29.2"
+execution-core = { path = "../../crates/execution-core" }
+
+[workspace]
