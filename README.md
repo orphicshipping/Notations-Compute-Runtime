@@ -2,6 +2,16 @@
 
 Part of **Notation Systems' computational instrumentation and evidence infrastructure** for industrial and cyber-physical systems.
 
+## Notation Systems and this runtime
+
+**Notation Systems develops evidence-backed industrial intelligence and computational instrumentation, connecting domain expertise, observations and declared models to bounded, inspectable work.** Its domains remain **PAYLOAD** (physical operations, facilities, materials and logistics, including Caravan), **LANDSHARK** (land/site and spatial constraints), and **TRADEWIND** (contracts, prices and exposure). PayloadOS/ESM retain governed industrial evidence/state responsibilities; Dossier Services packages scoped service outputs.
+
+The current repository is **Notations-Compute-Runtime**; the SCR capability and historical repository titles below retain their technical context. This runtime owns its **declared computational execution and supported proof/workload interfaces**. [Notations Systems Terminal (NET)](https://github.com/giasonpooni/Notations-Systems-Terminal) is the shared investigation/control plane; existing NET / `net` / `ciw` and SCR's `ste.*`, `scout.*`, package and local `workbench/` interfaces remain intact. The inherited local canonical-state compiler and evidence packages below remain independently scoped subsystems, not a claim that SCR becomes the firm's sole canonical ledger. NET does not absorb this runtime, specialist mathematics or domain authority.
+
+The intended expertise-amplification path is **expert input → reviewed specification → typed work → bounded execution → observations and independent checks → separately authorized integration/release**. Manufacturing, robotics, materials/chemistry, GIS/remote sensing, DSP and analytics are workload families; only the explicitly documented execution surface is implemented here. Cartesian Graphics is the firm's games/graphics/physics/simulation label, with 1792 as the first major game-production reference workload. Sharing computation does not merge game state with industrial evidence.
+
+Preserve evidence, operation, execution, result, verification and admission identities. A supported computational proof is not physical validation. General expertise capture, dependency-aware rebuilding and secured agent workers remain development targets; logical containers and MCP interfaces are not OS isolation. The C++–Rust–Python–Julia direction uses explicit optional bindings, not arbitrary automatic translation. Existing numerical contracts and licences remain unchanged. Evaluate accepted, integrated useful work alongside human effort, cost, rework and domain-specific validation.
+
 [Stack map](https://github.com/giasonpooni/Notations-Engineering-Terminal/blob/main/docs/STACK.md) · [Component role and interfaces](docs/STACK_ROLE.md)
 
 **Versioned scientific state, declared computational workloads, and provenance-bearing execution.**
