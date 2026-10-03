@@ -1,7 +1,8 @@
 # Scientific Computation Runtime in the instrumentation stack
 
-Notation Systems develops computational instrumentation and evidence infrastructure for industrial and cyber-physical systems.
-This component owns **scientific workload execution and verification records**. The [stack map](https://github.com/giasonpooni/Computational-Instrumentation-Workbench/blob/main/docs/STACK.md) locates all public components and distinguishes implemented paths from specifications and scaffolds.
+Notation Systems Inc. is a scientific computing and systems engineering company developing computational instruments, software and interactive environments for understanding and building physical and virtual systems.
+The shared development direction connects measurement, state estimation and sensor fusion, scientific modelling, simulation and execution. This component contributes through the current boundary below; the expanded company scope does not imply new implemented capabilities.
+This component owns **scientific workload execution and verification records**. The [stack map](https://github.com/atomtrapping/Notations-Systems-Terminal/blob/main/docs/STACK.md) locates all public components and distinguishes implemented paths from specifications and scaffolds.
 
 ## Current boundary
 
@@ -63,7 +64,7 @@ The evidence pool is a separate subsystem and this figure adds no path from
 unreviewed evidence to canonical state. Sources:
 [`execution/instrumentation.py`](../execution/instrumentation.py),
 [`execution/dispatcher.py`](../execution/dispatcher.py), and
-[the compiler architecture](ARCHITECTURE.md). [Diagram atlas](https://github.com/giasonpooni/Computational-Instrumentation-Workbench/blob/main/docs/DIAGRAMS.md).
+[the compiler architecture](ARCHITECTURE.md). [Diagram atlas](https://github.com/atomtrapping/Notations-Systems-Terminal/blob/main/docs/DIAGRAMS.md).
 
 ## Interoperability
 
@@ -84,7 +85,7 @@ Private customer state, deployment configuration and calibration knowledge are o
 
 ## Read-only exchange path
 
-CIW's [instrument-exchange inspector](https://github.com/giasonpooni/Computational-Instrumentation-Workbench/blob/main/docs/EXCHANGE.md)
+CIW's [instrument-exchange inspector](https://github.com/atomtrapping/Notations-Systems-Terminal/blob/main/docs/EXCHANGE.md)
 checks supported `notation.instrument.*.v1` acquisition/runtime artifacts with
 an explicitly pinned State Estimation Evaluation Testbed validator. It retains
 full or explicitly unknown covariance and reports content/reference checks.
