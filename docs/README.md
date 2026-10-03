@@ -1,7 +1,7 @@
 # Scientific Computation Runtime documentation
 
 For the current public component inventory and integration boundaries, see the
-[Notation Systems stack map](https://github.com/giasonpooni/Computational-Instrumentation-Workbench/blob/main/docs/STACK.md) and [this component's role](STACK_ROLE.md).
+[Notation Systems stack map](https://github.com/atomtrapping/Notations-Systems-Terminal/blob/main/docs/STACK.md) and [this component's role](STACK_ROLE.md).
 
 **Versioned scientific state, declared computational workloads, and provenance-bearing execution.**
 
@@ -16,13 +16,13 @@ and structural workloads; it does not define the whole runtime.
 
 | Component | Responsibility |
 | --- | --- |
-| [Scientific Computation Runtime](https://github.com/giasonpooni/Scientific-Computation-Runtime) | Declare, execute and record scientific computations and their verification. |
-| [Provenance-Preserving Data Acquisition](https://github.com/giasonpooni/Provenance-Preserving-Data-Acquisition) | Acquire observations with source identity, extraction lineage and missingness. |
-| [Evidence and State Management](https://github.com/giasonpooni/Evidence-and-State-Management) | Govern evidence, time-qualified state, admission, review and release across scientific and physical-economy domains. |
-| [Geospatial State Visualization](https://github.com/giasonpooni/Geospatial-State-Visualization) | Present geographic and temporal state through a read-only globe interface. |
-| [State Estimation Evaluation Testbed](https://github.com/giasonpooni/State-Estimation-Evaluation-Testbed) | Specify evaluation of state reconstruction under observation degradation; implementation status is tracked in that repository. |
-| [Constraint-Based State Reconciliation](https://github.com/giasonpooni/Constraint-Based-State-Reconciliation) | Specify correction against declared constraints with uncertainty and diagnostics; implementation status is tracked in that repository. |
-| [Computational Instrumentation Workbench](https://github.com/giasonpooni/Computational-Instrumentation-Workbench) | Operate and inspect instruments through sessions, adapters and replay. |
+| [Scientific Computation Runtime](https://github.com/atomtrapping/Notations-Compute-Runtime) | Declare, execute and record scientific computations and their verification. |
+| [Provenance-Preserving Data Acquisition](https://github.com/atomtrapping/Notations-Data-Intake) | Acquire observations with source identity, extraction lineage and missingness. |
+| [Evidence and State Management](https://github.com/atomtrapping/Notations-State-Ledger) | Govern evidence, time-qualified state, admission, review and release across scientific and physical-economy domains. |
+| [Geospatial State Visualization](https://github.com/atomtrapping/Notations-Real-Time-Globe) | Present geographic and temporal state through a read-only globe interface. |
+| [State Estimation Evaluation Testbed](https://github.com/atomtrapping/Notations-Estimator-Bench) | Specify evaluation of state reconstruction under observation degradation; implementation status is tracked in that repository. |
+| [Constraint-Based State Reconciliation](https://github.com/atomtrapping/Notations-State-Recompiler) | Specify correction against declared constraints with uncertainty and diagnostics; implementation status is tracked in that repository. |
+| [Computational Instrumentation Workbench](https://github.com/atomtrapping/Notations-Systems-Terminal) | Operate and inspect instruments through sessions, adapters and replay. |
 
 This map describes responsibilities. It does not assert that every connection is
 implemented, every specification is executable, or every computation is proved.

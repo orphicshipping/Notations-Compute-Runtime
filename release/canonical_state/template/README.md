@@ -1,6 +1,6 @@
 # canonical-state
 
-Derived from [Scientific Computation Runtime](https://github.com/giasonpooni/Scientific-Computation-Runtime).
+Derived from [Scientific Computation Runtime](https://github.com/atomtrapping/Notations-Compute-Runtime).
 This distribution retains its package name and scoped API; it is not the full
 scientific runtime or Computational Instrumentation Workbench.
 
