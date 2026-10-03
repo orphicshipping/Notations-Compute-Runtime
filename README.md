@@ -19,6 +19,25 @@ repository name describes its stable responsibility. Existing `ste.*` and
 `scout.*` identifiers, Python package names, build recipes, schemas and saved
 records retain their identities. See [documentation and compatibility](docs/README.md).
 
+## Organization
+
+**Notation Systems Inc.** is the parent organization.
+
+| Operating division | Focus |
+| --- | --- |
+| **Notations Gaming** | Games, graphics and interactive worlds; replaces the Cartesian Graphics studio label. |
+| **Notations Manufacturing** | Industrial design, materials, manufacturing and production systems. |
+| **Notations Laboratories** | Research, scientific computing, simulation and experimental validation. |
+
+Scientific Computation Runtime is shared computation infrastructure across
+these divisions. It specifies, dispatches and records declared workloads while
+scientific engines retain their algorithms and explicit numerical contracts.
+
+Evidence, operation, execution and verification identities remain separate.
+Game and simulation state do not acquire industrial evidence or canonical-state
+authority through shared tooling. Cross-division handoffs use explicit contracts
+and the existing admission, execution and release boundaries.
+
 ## Checked computation at a glance
 
 Solid arrows show the implemented dispatcher path for a supported, available
