@@ -13,6 +13,7 @@ the derived suite could not see because it imports the source).
 
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -165,9 +166,12 @@ MUTATIONS = [
      lambda s: s.replace("THIRD_PARTY_NOTICES.md", "LICENSE_PLACEHOLDER"),
      "test_the_shipped_ci_checks_the_installed_artefact_not_just_the_checkout"),
     ("the Source URL goes back to a repository nobody created", PYPROJECT,
-     lambda s: s.replace(
-         'Source = "https://github.com/giasonpooni/Scientific-Computation-Runtime"',
-         'Source = "https://github.com/notationsystems/canonical-state"'),
+     # Target the metadata field so a repository rename cannot turn this
+     # refusal probe into a no-op.
+     lambda s: re.sub(
+         r'^Source = "[^"]+"$',
+         'Source = "https://github.com/notationsystems/canonical-state"',
+         s, count=1, flags=re.MULTILINE),
      "test_the_source_url_names_a_repository_that_exists"),
     # --- the sdist refusal ---
     ("the sdist check stops refusing", BUILD,
