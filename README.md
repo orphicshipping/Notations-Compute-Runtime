@@ -405,3 +405,15 @@ them.
 ## License
 
 Copyright 2026 Bespoke Polymer Inc. Licensed under the [Apache License, Version 2.0](LICENSE).
+
+## Instrument role
+
+[Notations Systems Terminal](https://github.com/atomtrapping/Notations-Systems-Terminal) owns investigation/session composition and execution history. Specialist repositories own their mathematics. Governed industrial evidence and release remain with ESM/State Ledger. Notations Gaming develops interactive worlds, simulation technology and digital IP with separate creative state and approval. [Current organization](#organization).
+
+## Research profile
+
+**Question:** which execution and representation properties survive composition, implementation changes and reuse?
+
+Use supported numerical specimens to compare contract compliance, reference error, replay identity and failure behavior. Only then compare wall time, memory, transfer cost and qualified device measurements. Shared dependencies can create shared errors; cross-language agreement alone is not independent validation.
+
+The broader programme studies task-conditioned representations, composable measurement chains and resource-efficient investigation. Global minimum representations, automatic optimal backend choice and token/compute savings remain hypotheses until evaluated. [Historical research protocol](https://github.com/atomtrapping/Notations-Systems-Terminal/blob/b41b84922d4963a9206202029afd1e78b9451f9c/RESEARCH_PROGRAMME.md).
