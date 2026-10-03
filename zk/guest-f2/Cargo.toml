@@ -1,0 +1,19 @@
+[package]
+name = "ste-guest-f2"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+
+[dependencies]
+sp1-zkvm = { path = "../../../notationsystems/SP1-zero-knowledge-virtual-machine/crates/zkvm/entrypoint" }
+execution-f2-checker = { path = "../f2-checker-core" }
+execution-commitment = { path = "../../crates/execution-commitment" }
+execution-model = { path = "../../crates/execution-model" }
+
+[workspace]
+
+[profile.release]
+lto = true
+opt-level = 3
+codegen-units = 1
